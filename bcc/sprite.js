@@ -90,6 +90,7 @@ class Go {
 
   set(fs) {
     this.frames = Frame.byIds(fs)
+    return this;
   }
 
   aabb(px, py) {
@@ -285,8 +286,16 @@ const card_5 = new Go(cr.b, [44, 40]);
 
 const b = new Go(["room"], [65, 0]);
 b.shuf = (o=[...cr.f],p=[0,0,0].map(x=>o.splice(randi(o.length),1)[0])) => b.p=shuf([...p, ...p]);
-b.flip = (i, r=0) => (b.children[i].set(r?cr.b:cr[b.p[i]]));
-b.reset = () => b.children.map((c, i) => c.set(cr[b.p[i]]));
+b.flip = (i, r=0) => (b.children[i].set(r?cr.b:cr[b.p[i]]), b.children[i].f=1-r, i);
+b.flipped = (i) => b.children[i].f;
+b.done = () => {
+  for (const c of b.children) {
+    console.log(c);
+    if (!c.f) return false;
+  }
+  return true;
+};
+b.reset = () => b.children.map((c, i) => (c.set(cr.b),c.f=0));
 b.click = ((px, py, i = -1) => {
   for(var c of b.children) { i++; if (c.aabb(px, py)) return i; }
 });

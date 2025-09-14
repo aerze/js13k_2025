@@ -30,21 +30,20 @@ const items = [
   ["business_tie", 10, 0],
   ["sunglasses", 10, 0],
   ["visor", 10, 0],
-  ["spatula", 10, 0],
-  ["fork", 10, 0],
-  ["pencil_stache", 10, 0],
-  ["handle_stache", 10, 0],
-  ["bowtie_head", 10, 0],
-  ["beeg_headphones", 10, 0],
+  ["spatula", 20, 0],
+  ["fork", 20, 0],
+  ["pencil_stache", 30, 0],
+  ["handle_stache", 30, 0],
+  ["bowtie_head", 35, 0],
+  ["beeg_headphones", 50, 0],
   ["collar", 10, 0],
   ["bowtie_tail", 10, 0],
-  ["earring", 10, 0],
-  ["lil_guy", 10, 0],
+  ["earring", 75, 0],
+  ["lil_guy", 80, 0],
 ];
 
 const VMIN = 0;
 const VMAX = 100;
-// const TICK_DURATION = 500;
 const TICK_DURATION = 500 * 5;
 const IDLE_INCOME_RATE = 1;
 const IDLE_HUNGER_RATE = 1;
@@ -52,7 +51,7 @@ const IDLE_STAMINA_RATE = -1;
 const TUMMY_HURT = 3;
 
 var cat_state = 0,
-  mony = 100, // money
+  mony = 1, // money
   monyRate = 1,
   hungry = 0, // hunger
   hungryRate = 0,
@@ -67,7 +66,6 @@ var cat_state = 0,
   full = 0,
   //mini
   g = 0,
-
   cards = [],
   s = 0,
   d = 0,
@@ -125,26 +123,61 @@ function load() {
   });
 
   onclick(b_c, () => {
-    if (r == 2) (b.shuf(), g = 1);
+    if (r == 2) minigame_start();
     else {
-      g = 0;
-      rooms.change(2);
+      rooms.change(2, () => {
+        minigame_start();
+      });
     }
   });
   
+  let c1;
   onclick(c, (e, t=e.target) => {
     if (r == 2 && g == 1) {
       var { width, height } = c.rect();
       const px = round((e.offsetX / width)*w);
       const py = round((e.offsetY / height)*h);
-      const ci = b.click(px,py)??-1;
-      if (ci>=0) b.flip(ci);
+      const ci = b.click(px,py)??-1; 
+      if (ci>=0) {
+        var flipped = b.flipped(ci)
+        if (flipped) return;
+        b.flip(ci);
+        if (c1==δ) { c1 = ci; return;}
+        if (ci != c1) {
+          if (b.p[ci] == b.p[c1]) {
+            c1 = δ;
+            mony += 10;
+            var done = b.done();
+            if (done) {
+              d = 1;
+              mony += 10;
+              cat.emote('hapy');
+              setTimeout(() => {
+                b.reset();
+                b.shuf();
+                d = 0;
+              }, 500);
+            }
+          } else {
+            d = 1;
+            setTimeout(() => {
+              mony = clamp(mony-20);
+              d = 0;
+              b.flip(c1, 1);
+              b.flip(ci, 1);
+              c1 = δ;
+            }, 500)
+          }
+        }
+      }
     }
   });
 }
 
 function minigame_start() {
-  b.children.map((c, i) => c.set(cr[b.p[i]]));
+  g = 1;
+  b.reset();
+  b.shuf();
 }
 
 function start() {
@@ -314,6 +347,10 @@ function draw(ts) {
     lts = ts;
     update();
   }
+  if (g==1 && r!=2) {
+    g=0;
+  }
+
   dui();
   dgfx(frame, ts);
   requestAnimationFrame(draw);
@@ -321,7 +358,7 @@ function draw(ts) {
 
 const fv = v =>`${v}`.padStart(2,'0');
 function dui() {
-  _a.textContent = `${[...Object.keys(CAT_STATE)][cat_state]} ${mite} ${full ? `💩${full}` : ""} `;
+  console.log(`${[...Object.keys(CAT_STATE)][cat_state]} ${mite} ${full ? `💩${full}` : ""} `);
   food_1.v = food >= 1;
   food_2.v = food >= 2;
   food_3.v = food >= 3;
